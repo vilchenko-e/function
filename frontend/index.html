@@ -14,7 +14,10 @@
       <a class="brand" href="#/" aria-label="Функция, все материалы">
         <img src="./mark.svg" alt="" width="34" height="40">Функция
       </a>
-      <button id="help" class="quiet">Справка</button>
+      <nav>
+        <button id="help" class="quiet">Справка</button>
+        <a class="button" href="#/new"><span aria-hidden="true">＋</span>Создать материал</a>
+      </nav>
     </div>
   </header>
   <main class="wrap" tabindex="-1">
@@ -36,13 +39,42 @@
       <p class="date"></p>
       <div class="content"></div>
       <p class="sources"></p>
+      <div class="actions">
+        <a class="button" id="edit">Редактировать</a>
+        <button type="button" class="quiet" id="delete">Удалить</button>
+      </div>
     </article>
+    <section id="editor" hidden>
+      <a class="back" href="#/">← Все материалы</a>
+      <h1>Создать материал</h1>
+      <form novalidate>
+        <label>Название<input name="title" required maxlength="200" autocomplete="off"></label>
+        <label>Текст<textarea name="content" rows="10" placeholder="Начните писать здесь…"></textarea></label>
+        <label>Источники<textarea name="sources" rows="2" placeholder="Автор, название, глава или страница"></textarea></label>
+        <output aria-label="Количество символов"></output>
+        <p role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit">Сохранить</button>
+          <a class="quiet" href="#/">Отмена</a>
+        </div>
+      </form>
+    </section>
     <div id="error" role="alert" hidden></div>
     <noscript>Для работы библиотеки включите JavaScript.</noscript>
   </main>
   <footer class="wrap"><span>Функция · 0.1.0</span><span>Данные на этом компьютере</span></footer>
-  <dialog aria-labelledby="help-title">
+  <dialog id="remove" aria-labelledby="delete-title">
+    <h2 id="delete-title">Удалить материал?</h2>
+    <p>Запись «<strong></strong>» будет удалена без возможности восстановления.</p>
+    <p role="alert" hidden></p>
+    <form method="dialog" class="actions">
+      <button class="quiet" autofocus>Отмена</button>
+      <button type="button" id="confirm">Удалить материал</button>
+    </form>
+  </dialog>
+  <dialog id="about" aria-labelledby="help-title">
     <h2 id="help-title">О библиотеке</h2>
+    <p>Нажмите «Создать материал». Введите название и текст, при желании укажите источники. Лимит всей записи — 16 000 символов. Сохраните изменения перед выходом из редактора.</p>
     <p>Поиск учитывает название, текст и источники. Нажмите на название, чтобы открыть материал.</p>
     <p>Материалы хранятся на компьютере, где запущено приложение. Вкладку можно закрыть после сохранения.</p>
     <form method="dialog"><button>Закрыть</button></form>
