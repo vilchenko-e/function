@@ -84,3 +84,29 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/api/health")[0], 200)
         data["sources"] = "Глава 2"
         self.assertEqual(self.request("POST", "/api/materials", data)[0], 201)
+
+    def test_edit_preserves_creation_date(self):
+        _, old = self.request("POST", "/api/materials", {"title": "Редактирование"})
+        path = f"/api/materials/{old['id']}"
+        changed = {"title": "Редактирование", "content": "Новая версия"}
+        status, new = self.request("PUT", path, changed)
+        self.assertEqual(status, 200)
+        self.assertEqual(new["content"], changed["content"])
+        self.assertEqual(new["created_at"], old["created_at"])
+        self.assertEqual(self.request("PUT", path, changed), (200, new))
+
+    def test_edit_conflict_rolls_back(self):
+        existing = {"title": "Первая запись"}
+        self.request("POST", "/api/materials", existing)
+        _, other = self.request("POST", "/api/materials", {"title": "Вторая запись"})
+        path = f"/api/materials/{other['id']}"
+        self.assertEqual(self.request("PUT", path, existing)[0], 409)
+        self.assertEqual(self.request("GET", path), (200, other))
+
+    def test_delete_and_missing(self):
+        _, item = self.request("POST", "/api/materials", {"title": "Удаление"})
+        path = f"/api/materials/{item['id']}"
+        self.assertEqual(self.request("DELETE", path), (204, None))
+        self.assertEqual(self.request("DELETE", path)[0], 404)
+        self.assertEqual(self.request("GET", path)[0], 404)
+        self.assertEqual(self.request("PUT", path, {"title": "Черновик"})[0], 404)

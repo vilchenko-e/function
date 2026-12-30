@@ -62,3 +62,32 @@ class Library:
             if row is None:
                 raise DuplicateMaterial
             return Material(**row)
+
+    def update(self, material_id: int, data: MaterialInput) -> Material | None:
+        with self.connection() as db:
+            # Читаем текущую версию и записываем изменения в одной транзакции.
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM materials WHERE id = ?", (material_id,)).fetchone()
+            if row is None:
+                return None
+            values = data.model_dump()
+            if all(row[field] == value for field, value in values.items()):
+                return Material(**row)
+
+            try:
+                changed = db.execute("""
+                    UPDATE materials
+                    SET title = :title, content = :content, sources = :sources, updated_at = :now
+                    WHERE id = :id
+                    RETURNING *
+                """, {**values, "id": material_id, "now": datetime.now(timezone.utc).isoformat()}).fetchone()
+            except sqlite3.IntegrityError as error:
+                if error.sqlite_errorcode != sqlite3.SQLITE_CONSTRAINT_UNIQUE:
+                    raise
+                raise DuplicateMaterial from error
+            return Material(**changed)
+
+    def delete(self, material_id: int) -> bool:
+        with self.connection() as db:
+            result = db.execute("DELETE FROM materials WHERE id = ?", (material_id,))
+            return result.rowcount == 1

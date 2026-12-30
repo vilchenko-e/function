@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter, HTTPException, Path, Response
 
 from .library import Library
 from .models import Material, MaterialInput
@@ -25,5 +25,18 @@ def material_routes(library: Library) -> APIRouter:
         if material is None:
             raise HTTPException(404, "Материал не найден")
         return material
+
+    @router.put("/{material_id}")
+    def update_material(material_id: MaterialId, data: MaterialInput) -> Material:
+        material = library.update(material_id, data)
+        if material is None:
+            raise HTTPException(404, "Материал не найден")
+        return material
+
+    @router.delete("/{material_id}", status_code=204)
+    def delete_material(material_id: MaterialId):
+        if not library.delete(material_id):
+            raise HTTPException(404, "Материал не найден")
+        return Response(status_code=204)
 
     return router
