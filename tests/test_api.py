@@ -110,3 +110,12 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.request("DELETE", path)[0], 404)
         self.assertEqual(self.request("GET", path)[0], 404)
         self.assertEqual(self.request("PUT", path, {"title": "Черновик"})[0], 404)
+
+    def test_site_and_private_files(self):
+        opener = build_opener(ProxyHandler({}))
+        for path in ("/", "/style.css", "/app.js", "/book.svg"):
+            with opener.open(self.base + path, timeout=5) as response:
+                self.assertEqual(response.status, 200)
+                self.assertTrue(response.read())
+        for path in ("/data/library.sqlite3", "/app/main.py", "/.git/config"):
+            self.assertEqual(self.request("GET", path)[0], 404)

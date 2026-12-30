@@ -3,6 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .library import DuplicateMaterial, Library
 from .routes import material_routes
@@ -30,6 +31,7 @@ def create_app(database: Path = DATABASE) -> FastAPI:
     def health():
         return {"status": "ok"}
 
+    app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")
     return app
 
 
